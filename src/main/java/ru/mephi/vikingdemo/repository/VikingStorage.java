@@ -1,5 +1,6 @@
 package ru.mephi.vikingdemo.repository;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -45,13 +46,13 @@ public class VikingStorage {
     }
 
     public List<Viking> findAll() {
-        List<VikingEntity> vikingEntities = vikingRepository.findAll();
-        List<EquipmentItemEntity> equipmentEntities = equipmentItemRepository.findAll();
+        VikingEntity[] vikingEntities = vikingRepository.findAll().toArray(VikingEntity[]::new);
+        EquipmentItemEntity[] equipmentEntities = equipmentItemRepository.findAll().toArray(EquipmentItemEntity[]::new);
 
-        Map<Integer, List<EquipmentItemEntity>> equipmentByVikingId = equipmentEntities.stream()
+        Map<Integer, List<EquipmentItemEntity>> equipmentByVikingId = Arrays.stream(equipmentEntities)
                 .collect(Collectors.groupingBy(EquipmentItemEntity::vikingId));
 
-        return vikingEntities.stream()
+        return Arrays.stream(vikingEntities)
                 .map(vikingEntity -> vikingMapper.toViking(
                         vikingEntity,
                         equipmentByVikingId.getOrDefault(vikingEntity.id(), List.of())

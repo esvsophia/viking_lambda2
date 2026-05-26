@@ -22,7 +22,7 @@ public class VikingListener {
     public VikingListener(VikingService service) {
         this.service = service;
     }
-    
+
     public void setGui(VikingDesktopFrame gui){
         this.gui = gui;
     }

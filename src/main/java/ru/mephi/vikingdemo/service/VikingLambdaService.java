@@ -1,0 +1,115 @@
+package ru.mephi.vikingdemo.service;
+
+import org.springframework.stereotype.Service;
+import ru.mephi.vikingdemo.model.BeardStyle;
+import ru.mephi.vikingdemo.model.HairColor;
+import ru.mephi.vikingdemo.model.Viking;
+import ru.mephi.vikingdemo.repository.VikingStorage;
+
+import java.util.*;
+
+@Service
+public class VikingLambdaService {
+
+    private final VikingStorage vikingStorage;
+    private final Random random = new Random();
+
+    public VikingLambdaService(VikingStorage vikingStorage) {
+        this.vikingStorage = vikingStorage;
+    }
+
+    public long countOlderThan(int age) {
+        return vikingStorage.findAll().stream()
+                .filter(v -> v.age() > age)
+                .count();
+    }
+
+    public long countYoungerThan(int age) {
+        return vikingStorage.findAll().stream()
+                .filter(v -> v.age() < age)
+                .count();
+    }
+
+    public long countEqualAge(int age) {
+        return vikingStorage.findAll().stream()
+                .filter(v -> v.age() == age)
+                .count();
+    }
+
+    public long countInAgeRange(int minAge, int maxAge) {
+        return vikingStorage.findAll().stream()
+                .filter(v -> v.age() >= minAge && v.age() <= maxAge)
+                .count();
+    }
+
+    public long countOutsideAgeRange(int minAge, int maxAge) {
+        return vikingStorage.findAll().stream()
+                .filter(v -> v.age() < minAge || v.age() > maxAge)
+                .count();
+    }
+
+    public long countByBeardAndHair(BeardStyle beardStyle, HairColor hairColor) {
+        return vikingStorage.findAll().stream()
+                .filter(v -> v.beardStyle() == beardStyle && v.hairColor() == hairColor)
+                .count();
+    }
+
+    public long countByAxeQuantity(int quantity) {
+        return vikingStorage.findAll().stream()
+                .filter(v -> v.equipment().stream()
+                        .filter(e -> e.name().equalsIgnoreCase("Axe"))
+                        .count() == quantity)
+                .count();
+    }
+
+    public long countWithOneOrTwoAxes() {
+        return vikingStorage.findAll().stream()
+                .filter(v -> {
+                    long axes = v.equipment().stream()
+                            .filter(e -> e.name().equalsIgnoreCase("Axe"))
+                            .count();
+                    return axes == 1 || axes == 2;
+                })
+                .count();
+    }
+
+    public Optional<Viking> getRandomVikingTallerThan180() {
+        List<Viking> tallVikings = vikingStorage.findAll().stream()
+                .filter(v -> v.heightCm() > 180)
+                .toList();
+        if (tallVikings.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(tallVikings.get(random.nextInt(tallVikings.size())));
+    }
+
+    public List<Viking> getVikingsWithLegendaryEquipment() {
+        return vikingStorage.findAll().stream()
+                .filter(v -> v.equipment().stream()
+                        .anyMatch(e -> e.quality().equalsIgnoreCase("Legendary")))
+                .toList();
+    }
+
+    public List<Viking> getSortedRedBeardedVikings() {
+        return vikingStorage.findAll().stream()
+                .filter(v -> v.hairColor() == HairColor.Red && v.beardStyle() != BeardStyle.CLEAN_SHAVEN)
+                .sorted(Comparator.comparingInt(Viking::age))
+                .toList();
+    }
+
+    public Integer findMaxId() {
+        return Arrays.stream(vikingStorage.findAll().toArray(Viking[]::new))
+                .map(Viking::id)
+                .filter(Objects::nonNull)
+                .max(Comparator.naturalOrder())
+                .orElse(null);
+    }
+
+    public List<Integer> findAllEvenIds() {
+        return Arrays.stream(vikingStorage.findAll().toArray(Viking[]::new))
+                .map(Viking::id)
+                .filter(Objects::nonNull)
+                .filter(id -> id % 2 == 0)
+                .toList();
+    }
+}
